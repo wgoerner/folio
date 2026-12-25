@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private owner-only profile record for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document path."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address isolated strictly to the owner."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 1000,
+          "description": "Optional profile avatar HTTPS URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "A private multi-turn journal session owned strictly by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Journal entry title."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["reflect", "brainstorm", "summarize"],
+          "description": "Primary conversational focus for this journal."
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["clear", "thoughtful", "energized", "unsettled", "grateful", "curious"],
+          "description": "Optional mood tag chosen by the user."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Latest AI-generated distillation of the journal session."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Short plain-text preview of the latest turn."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Count of persisted turns in the interactions subcollection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when journal was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when journal was last updated."
+        }
+      },
+      "required": ["ownerId", "title", "mode", "messageCount", "createdAt", "updatedAt"]
+    },
+    "JournalInteraction": {
+      "title": "JournalInteraction",
+      "description": "An individual user prompt or Gemini response stored inside a user's journal session.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "journalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent journal document ID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "description": "Message speaker role."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000,
+          "description": "Message text content."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["reflect", "brainstorm", "summarize"],
+          "description": "Guidance mode used for this turn."
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional model identifier returned for assistant turns."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when interaction was persisted."
+        }
+      },
+      "required": ["ownerId", "journalId", "role", "content", "mode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile containing Google Sign-In display metadata and verified email."
+    },
+    "/users/{userId}/journals/{journalId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Owner-isolated multi-turn journal sessions with mode, mood, preview, and AI summary."
+    },
+    "/users/{userId}/journals/{journalId}/interactions/{interactionId}": {
+      "schema": { "$ref": "#/entities/JournalInteraction" },
+      "description": "Owner-isolated ordered conversation turns (user prompts and Gemini responses) belonging to a journal."
+    }
+  }
+}

@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EEF0F4;
+  --color-ink: #14171F;
+  --color-ink-muted: #5A6272;
+  --color-hairline: #E2E5EB;
+  --color-accent: #1E3A5F;
+  --color-accent-hover: #162C49;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Editorial scrollbar styling for calm writing workspace */
+.folio-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.folio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.folio-scroll::-webkit-scrollbar-thumb {
+  background: #D0D5DE;
+  border-radius: 3px;
+}
+.folio-scroll::-webkit-scrollbar-thumb:hover {
+  background: #B0B7C5;
+}
